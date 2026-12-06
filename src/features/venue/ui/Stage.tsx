@@ -3,10 +3,11 @@ import type { Region,RenderLayer,Surface,Venue } from '../../../shared/document'
 import { hitFace } from '../lib/camera';
 import type { PaintedFace } from '../lib/camera';
 import { paintScene } from '../lib/paintScene';
+import type { BlackoutOverlay } from '../../blackout/lib/overlay';
 
-export function Stage({surfaces,view,layers,ambient,selected,mapped,onSelect,playing}:{
+export function Stage({surfaces,view,layers,ambient,selected,mapped,onSelect,playing,blackout}:{
   surfaces:Surface[];view:Venue;layers:RenderLayer[];ambient:number;selected:string;mapped?:Region;
-  onSelect:(id:string)=>void;playing:boolean;
+  onSelect:(id:string)=>void;playing:boolean;blackout?:BlackoutOverlay;
 }) {
   const canvas=useRef<HTMLCanvasElement>(null);
   const texture=useRef<HTMLCanvasElement|null>(null);
@@ -32,8 +33,8 @@ export function Stage({surfaces,view,layers,ambient,selected,mapped,onSelect,pla
     ctx.setTransform(scale,0,0,scale,0,0);
     texture.current??=document.createElement('canvas');
     projection.current??=document.createElement('canvas');
-    faces.current=paintScene(ctx,size.w,size.h,surfaces,view,layers,ambient,selected,texture.current,projection.current,mapped);
-  },[surfaces,view,layers,ambient,selected,mapped,size]);
+    faces.current=paintScene(ctx,size.w,size.h,surfaces,view,layers,ambient,selected,texture.current,projection.current,mapped,blackout);
+  },[surfaces,view,layers,ambient,selected,mapped,size,blackout]);
   return <section className="stage" aria-label="立面预演">
     <div className="stage-label"><span><i />{playing?'演出中':'预演 · 暂停'}</span><span>观众 {view.angle}°</span></div>
     <canvas ref={canvas} aria-label="建筑投影画布" onPointerDown={event=>{

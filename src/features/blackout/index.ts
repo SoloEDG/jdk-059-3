@@ -1,0 +1,11 @@
+export { initialBlackout, initialMarks } from './model/config';
+export { evaluateRehearsal, frameAt, segmentsOf, reportOf, shiftedCues } from './model/rehearsal';
+export type { AssignmentMap, Conflict, MarkMap, Plan, RegionPlan, Segment } from './model/rehearsal';
+export { regionReads } from './model/rehearsal';
+export { projectors, readMachine, responseAt } from './model/rig';
+export { useBlackout } from './model/useBlackout';
+export type { Rehearsal } from './model/useBlackout';
+export { BlackoutPanel } from './ui/BlackoutPanel';
+export { paintBlackout } from './lib/overlay';
+export type { BlackoutOverlay } from './lib/overlay';
+export { LEAK_LIMIT, LIT_TARGET, sampleRegion, isOccluded, apertureTransmission } from './lib/geometry';

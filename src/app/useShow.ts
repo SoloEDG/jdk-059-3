@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import type { Cue,Region } from '../shared/document';
 import { facade, visibleStructure } from '../features/facade';
+import { feedersFor } from '../features/blackout/model/rig';
 import { initialRegions, newRegion } from '../features/mapping';
 import { library, loadArtwork } from '../features/media';
 import { addCue, initialCues, layersAt, lightAt, lightTrack, useClock } from '../features/timeline';
 import { initialView } from '../features/venue';
+import { useBlackout, shiftedCues } from '../features/blackout';
 import { clamp } from '../shared/numeric';
 
 export function useShow() {
@@ -23,6 +25,18 @@ export function useShow() {
   const region=related.find(item=>item.id===regionId);
   const surfaces=visibleStructure(view.blocker);
   const ambient=clamp(view.ambient+lightAt(lightTrack,clock.time),0,1);
+  const blackout=useBlackout(cues,regions,view.blocker,clock.time);
+  // 光闸关上的机器不再出光：它实际覆盖的画面层一起淡出，便于排练时看到真实黑场。
+  const openIds=new Set(blackout.frame.open.map(short=>blackout.base.machines.find(machine=>machine.projector.short===short)?.projector.id));
+  const replayCues=shiftedCues(cues,blackout.config,blackout.variant);
+  const layers=layersAt(replayCues,regions,artworks,clock.time).map(layer=>{
+    const surface=facade.find(item=>item.id===layer.region.surfaceId);
+    if(!surface) return layer;
+    const feeders=feedersFor(surface,layer.region);
+    if(!feeders.length) return layer;
+    const openCount=feeders.filter(feeder=>openIds.has(feeder.id)).length;
+    return {...layer,gain:layer.gain*(openCount/feeders.length)};
+  });
   function selectSurface(id:string) {
     setSurface(id);
     setRegion(regions.find(item=>item.surfaceId===id)?.id??'');
@@ -74,7 +88,7 @@ export function useShow() {
   }
   return {
     clock,surface,related,region,cueId,artworkId,cues,regions,artworks,view,setView,
-    surfaces,ambient,layers:layersAt(cues,regions,artworks,clock.time),message,
+    surfaces,ambient,layers,blackout,message,
     selectSurface,setRegion,setArtwork,createRegion,editRegion,selectCue,createCue,editCue,removeCue,importArtwork,
   };
 }

@@ -4,6 +4,8 @@ import { regionFootprint } from '../../mapping';
 import { paintArtwork } from '../../media';
 import { buildCamera } from './camera';
 import { trace, warpArtwork } from './textureMesh';
+import { paintBlackout } from '../../blackout/lib/overlay';
+import type { BlackoutOverlay } from '../../blackout/lib/overlay';
 
 function exterior(ctx:CanvasRenderingContext2D,width:number,height:number,ambient:number) {
   const sky=ctx.createLinearGradient(0,0,0,height);
@@ -32,7 +34,8 @@ function exterior(ctx:CanvasRenderingContext2D,width:number,height:number,ambien
 
 export function paintScene(ctx:CanvasRenderingContext2D,width:number,height:number,surfaces:Surface[],view:Venue,
   layers:RenderLayer[],ambient:number,selected:string,texture:HTMLCanvasElement,
-  projection:HTMLCanvasElement,mapped:RenderLayer['region']|undefined) {
+  projection:HTMLCanvasElement,mapped:RenderLayer['region']|undefined,
+  blackout?: BlackoutOverlay) {
   if (projection.width!==ctx.canvas.width||projection.height!==ctx.canvas.height) {
     projection.width=ctx.canvas.width;
     projection.height=ctx.canvas.height;
@@ -83,5 +86,6 @@ export function paintScene(ctx:CanvasRenderingContext2D,width:number,height:numb
       }
     }
   }
+  if (blackout?.active) paintBlackout(ctx, camera, surfaces, blackout);
   return faces;
 }

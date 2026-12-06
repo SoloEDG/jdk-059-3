@@ -1,4 +1,5 @@
 import { Aperture, Clapperboard } from 'lucide-react';
+import { BlackoutPanel } from '../features/blackout';
 import { FacadePanel } from '../features/facade';
 import { MappingPanel } from '../features/mapping';
 import { MediaPanel } from '../features/media';
@@ -9,6 +10,7 @@ import { useShow } from './useShow';
 export function Workspace() {
   const show=useShow();
   const {clock}=show;
+  const rehearsal=show.blackout;
   return <main className="workspace">
     <header className="masthead">
       <div className="masthead-mark"><Aperture aria-hidden="true" size={23}/></div>
@@ -22,10 +24,20 @@ export function Workspace() {
       </div>
       <div className="center-stack">
         <Stage surfaces={show.surfaces} view={show.view} layers={show.layers} ambient={show.ambient}
-          selected={show.surface.id} mapped={show.region} onSelect={show.selectSurface} playing={clock.playing}/>
+          selected={show.surface.id} mapped={show.region} onSelect={show.selectSurface} playing={clock.playing}
+          blackout={rehearsal.showOverlay?{active:true,machines:rehearsal.selected.machines.map(machine=>({
+            projector:machine.projector,
+            open:machine.openIntervals.some(interval=>clock.time>=interval.from&&clock.time<interval.to),
+            servesNext:machine.servesNext,
+          })),regions:rehearsal.selected.regions.map(plan=>({
+            region:plan.region,mark:plan.mark,leak:plan.leak,light:plan.light,
+          }))}:undefined}/>
         <TimelinePanel time={clock.time} playing={clock.playing} seek={clock.seek} toggle={clock.toggle}
           selected={show.cueId} cues={show.cues} regions={show.regions} artworks={show.artworks}
           choose={show.selectCue} add={show.createCue} edit={show.editCue} remove={show.removeCue} canAdd={!!show.region}/>
+        <BlackoutPanel rehearsal={rehearsal} regions={show.regions} cues={show.cues} artworks={show.artworks}
+          time={clock.time} seek={clock.seek} withAnnex={show.view.blocker}
+          setAnnex={on=>show.setView({...show.view,blocker:on})}/>
       </div>
       <div className="right-stack">
         <MappingPanel surface={show.surface} regions={show.related} current={show.region}
